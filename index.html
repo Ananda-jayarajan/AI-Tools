@@ -44,9 +44,7 @@ li a:hover{text-decoration:underline}
 <div class="grid" id="grid"></div>
 </div>
 <script>
-// [category, name, url, description]
 const D=[
-// AI Media – Image
 ["AI Media|Image","Midjourney","https://www.midjourney.com","Artistic image generation"],
 ["AI Media|Image","Ideogram","https://ideogram.ai","Strong text rendering in images"],
 ["AI Media|Image","Leonardo AI","https://leonardo.ai","Image generation with fine-tuned models"],
@@ -55,7 +53,6 @@ const D=[
 ["AI Media|Image","Krea","https://www.krea.ai","Real-time image generation and upscaling"],
 ["AI Media|Image","Recraft","https://www.recraft.ai","Vector art and brand-ready design"],
 ["AI Media|Image","Playground","https://playground.com","Design-focused image generation"],
-// AI Media – Video
 ["AI Media|Video","Runway","https://runwayml.com","Text and image to video, plus editing"],
 ["AI Media|Video","Kling","https://klingai.com","Realistic motion and long clips"],
 ["AI Media|Video","Luma Dream Machine","https://lumalabs.ai/dream-machine","Cinematic text-to-video"],
@@ -64,7 +61,6 @@ const D=[
 ["AI Media|Video","Google Veo","https://deepmind.google/models/veo/","Google DeepMind’s video model"],
 ["AI Media|Video","HeyGen","https://www.heygen.com","AI avatars and video translation"],
 ["AI Media|Video","Synthesia","https://www.synthesia.io","Presenter videos from text"],
-// AI Media – Audio
 ["AI Media|Audio","ElevenLabs","https://elevenlabs.io","Text-to-speech and voice cloning"],
 ["AI Media|Audio","Suno","https://suno.com","Full songs from a text prompt"],
 ["AI Media|Audio","Udio","https://www.udio.com","High-fidelity AI music"],
@@ -72,7 +68,6 @@ const D=[
 ["AI Media|Audio","Otter","https://otter.ai","Meeting transcription and notes"],
 ["AI Media|Audio","Murf","https://murf.ai","Studio-quality AI voiceovers"],
 ["AI Media|Audio","Speechify","https://speechify.com","Text-to-speech reader"],
-// Coding
 ["AI Coding Tools","Cursor","https://cursor.com","AI-first code editor with agent mode"],
 ["AI Coding Tools","GitHub Copilot","https://github.com/features/copilot","Autocomplete and chat in your IDE"],
 ["AI Coding Tools","Replit","https://replit.com","Build and deploy apps from a prompt"],
@@ -81,7 +76,6 @@ const D=[
 ["AI Coding Tools","Bolt","https://bolt.new","Prompt to full-stack app in browser"],
 ["AI Coding Tools","Lovable","https://lovable.dev","Build web apps by chatting"],
 ["AI Coding Tools","Tabnine","https://www.tabnine.com","Privacy-focused code completion"],
-// GitHub sections kept
 ["LLM Runtimes (GitHub)","ollama/ollama","https://github.com/ollama/ollama","Run open LLMs locally"],
 ["LLM Runtimes (GitHub)","ggml-org/llama.cpp","https://github.com/ggml-org/llama.cpp","Efficient LLM inference in C/C++"],
 ["LLM Runtimes (GitHub)","vllm-project/vllm","https://github.com/vllm-project/vllm","High-throughput LLM serving"],
@@ -121,42 +115,45 @@ const D=[
 ];
 
 const STORAGE_KEY = 'ai-index-visits';
-function loadVisits(){ try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch { return {}; } }
+function loadVisits(){ try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch(e) { return {}; } }
 function saveVisits(v){ localStorage.setItem(STORAGE_KEY, JSON.stringify(v)); }
 let visits = loadVisits();
 
-function getKey(url){ return url; }
-function getVisits(url){ return visits[getKey(url)] || 0; }
-function bumpVisits(url){ const k = getKey(url); visits[k] = (visits[k]||0)+1; saveVisits(visits); return visits[k]; }
+function getVisits(url){ return visits[url] || 0; }
+function bumpVisits(url){ visits[url] = (visits[url]||0)+1; saveVisits(visits); return visits[url]; }
 
-const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&","<":"<",">":">",'"':"""}[c]));
-const color=n=>{let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))%360;return`hsl(${h} 55% 45%)`;};
+function esc(s){
+  return String(s).replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>').replace(/"/g,'"');
+}
+function color(n){ let h=0; for(const c of n) h=(h*31+c.charCodeAt(0))%360; return 'hsl('+h+' 55% 45%)'; }
 
-const clockSvg = `<svg viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm0 18c-4.4 0-8-3.6-8-8s3.6-8 8-8 8 3.6 8 8-3.6 8-8 8zm.5-13H11v6l5.2 3.2.8-1.3-4.5-2.7V7z"/></svg>`;
+const clockSvg = '<svg viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm0 18c-4.4 0-8-3.6-8-8s3.6-8 8-8 8 3.6 8 8-3.6 8-8 8zm.5-13H11v6l5.2 3.2.8-1.3-4.5-2.7V7z"/></svg>';
 
 function li(d){
   const n = d[1].split('/').pop();
   const v = getVisits(d[2]);
-  return `<li>
-    <span class="ico" style="background:${color(d[1])}">${esc(n[0].toUpperCase())}</span>
-    <a href="${d[2]}" target="_blank" rel="noopener noreferrer" title="${esc(d[3])}" data-url="${esc(d[2])}">${esc(d[1])}</a>
-    <span class="visits" title="Visits on this device">${clockSvg}<span class="vcount">${v}</span></span>
-  </li>`;
+  return '<li>'+
+    '<span class="ico" style="background:'+color(d[1])+'">'+esc(n[0].toUpperCase())+'</span>'+
+    '<a href="'+d[2]+'" target="_blank" rel="noopener noreferrer" title="'+esc(d[3])+'" data-url="'+esc(d[2])+'">'+esc(d[1])+'</a>'+
+    '<span class="visits" title="Visits on this device">'+clockSvg+'<span class="vcount">'+v+'</span></span>'+
+  '</li>';
 }
 
-// Group by category
 const groups = {};
-D.forEach(d => {
+D.forEach(function(d){
   const cat = d[0].split('|')[0];
   if (!groups[cat]) groups[cat] = [];
   groups[cat].push(d);
 });
 
+function panel(id, t, inner){
+  return '<section class="panel" id="'+id+'"><h2>'+esc(t)+'</h2>'+inner+'</section>';
+}
+
 function renderCategory(cat, items){
-  // Group by sub if present
   const subs = {};
   const plain = [];
-  items.forEach(d => {
+  items.forEach(function(d){
     const parts = d[0].split('|');
     if (parts[1]) {
       if (!subs[parts[1]]) subs[parts[1]] = [];
@@ -164,50 +161,67 @@ function renderCategory(cat, items){
     } else plain.push(d);
   });
   let inner = '';
-  if (Object.keys(subs).length) {
-    for (const sub of Object.keys(subs)) {
-      inner += `<div class="subh">${esc(sub)}</div><ol>${subs[sub].map(li).join('')}</ol>`;
-    }
-  }
-  if (plain.length) inner += `<ol>${plain.map(li).join('')}</ol>`;
-  return panel('p'+cat.replace(/\s+/g,'-'), cat, `<div class="body">${inner}</div>`);
+  Object.keys(subs).forEach(function(sub){
+    inner += '<div class="subh">'+esc(sub)+'</div><ol>'+subs[sub].map(li).join('')+'</ol>';
+  });
+  if (plain.length) inner += '<ol>'+plain.map(li).join('')+'</ol>';
+  return panel('p'+cat.replace(/\s+/g,'-'), cat, '<div class="body">'+inner+'</div>');
 }
 
-const panel=(id,t,inner)=>`<section class="panel" id="${id}"><h2>${esc(t)}</h2>${inner}</section>`;
-const catPanel=()=>panel("cats","Our Categories",`<div class="body"><input class="s" id="q" placeholder="Search for a Category.." aria-label="Search categories"><ol id="catlist"></ol></div>`);
+const catPanel = function(){
+  return panel('cats','Our Categories','<div class="body"><input class="s" id="q" placeholder="Search for a Category.." aria-label="Search categories"><ol id="catlist"></ol></div>');
+};
 
 const order = ["AI Media","AI Coding Tools","LLM Runtimes (GitHub)","Frameworks & Agents (GitHub)","Image & Audio (GitHub)","Open-Source Models (GitHub)","Learn AI (GitHub)"];
-const sets = order.filter(c=>groups[c]).map(c=>[c, groups[c]]);
+const sets = order.filter(function(c){ return groups[c]; }).map(function(c){ return [c, groups[c]]; });
 
-const html = sets.map(s => renderCategory(s[0], s[1]));
+const html = sets.map(function(s){ return renderCategory(s[0], s[1]); });
 html.unshift(catPanel());
 
 function layout(){
-  const w=innerWidth,n=w<=520?1:w<=780?2:w<=1050?3:4;
-  const cols=Array.from({length:n},()=>[]);
-  html.forEach((h,i)=>cols[i%n].push(h));
-  document.getElementById("grid").innerHTML=cols.map(c=>`<div class="col">${c.join("")}</div>`).join("");
+  var w = window.innerWidth;
+  var n = w<=520?1:w<=780?2:w<=1050?3:4;
+  var cols = [];
+  for(var i=0;i<n;i++) cols.push([]);
+  html.forEach(function(h,i){ cols[i%n].push(h); });
+  document.getElementById('grid').innerHTML = cols.map(function(c){ return '<div class="col">'+c.join('')+'</div>'; }).join('');
   drawCats();
-  document.getElementById("q").oninput=drawCats;
-  // attach click handlers
-  document.querySelectorAll('a[data-url]').forEach(a=>{
-    a.addEventListener('click', ()=>{
-      const url = a.dataset.url;
-      const newV = bumpVisits(url);
-      const span = a.parentElement.querySelector('.vcount');
+  var q = document.getElementById('q');
+  if(q) q.oninput = drawCats;
+  document.querySelectorAll('a[data-url]').forEach(function(a){
+    a.addEventListener('click', function(){
+      var url = a.getAttribute('data-url');
+      var newV = bumpVisits(url);
+      var span = a.parentElement.querySelector('.vcount');
       if(span) span.textContent = newV;
     });
   });
 }
+
 function drawCats(){
-  const q=document.getElementById("q").value.toLowerCase();
-  document.getElementById("catlist").innerHTML=sets.map((s,i)=>[s[0],i]).filter(x=>x[0].toLowerCase().includes(q))
-   .map(x=>`<li><a href="#p${x[0].replace(/\s+/g,'-')}" data-t="p${x[0].replace(/\s+/g,'-')}">${esc(x[0])}</a></li>`).join("");
+  var qEl = document.getElementById('q');
+  var q = qEl ? qEl.value.toLowerCase() : '';
+  var list = document.getElementById('catlist');
+  if(!list) return;
+  list.innerHTML = sets.map(function(s,i){ return [s[0],i]; }).filter(function(x){ return x[0].toLowerCase().indexOf(q)!==-1; })
+    .map(function(x){ return '<li><a href="#p'+x[0].replace(/\s+/g,'-')+'" data-t="p'+x[0].replace(/\s+/g,'-')+'">'+esc(x[0])+'</a></li>'; }).join('');
 }
-document.addEventListener("click",e=>{const a=e.target.closest("a[data-t]");if(!a)return;e.preventDefault();
-  const el=document.getElementById(a.dataset.t);if(el){el.scrollIntoView({behavior:"smooth",block:"center"});el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),1200);}});
-let last=0;addEventListener("resize",()=>{const n=innerWidth<=520?1:innerWidth<=780?2:innerWidth<=1050?3:4;if(n!==last){last=n;const v=document.getElementById("q").value;layout();document.getElementById("q").value=v;drawCats()}});
-last=innerWidth<=520?1:innerWidth<=780?2:innerWidth<=1050?3:4;layout();
+
+document.addEventListener('click', function(e){
+  var a = e.target.closest('a[data-t]');
+  if(!a) return;
+  e.preventDefault();
+  var el = document.getElementById(a.getAttribute('data-t'));
+  if(el){ el.scrollIntoView({behavior:'smooth',block:'center'}); el.classList.add('flash'); setTimeout(function(){ el.classList.remove('flash'); },1200); }
+});
+
+var last = 0;
+window.addEventListener('resize', function(){
+  var n = window.innerWidth<=520?1:window.innerWidth<=780?2:window.innerWidth<=1050?3:4;
+  if(n!==last){ last=n; var v = document.getElementById('q') ? document.getElementById('q').value : ''; layout(); if(document.getElementById('q')) document.getElementById('q').value=v; drawCats(); }
+});
+last = window.innerWidth<=520?1:window.innerWidth<=780?2:window.innerWidth<=1050?3:4;
+layout();
 </script>
 </body>
 </html>

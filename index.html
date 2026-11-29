@@ -45,6 +45,7 @@ li a:hover{text-decoration:underline}
 </div>
 <script>
 const D=[
+["Education & Revision Tools","1st Class Maths (Edexcel)","https://www.1stclassmaths.com/edexcelrevision","Free GCSE Edexcel maths revision – topics, exam questions, solutions, videos & past paper frequency"],
 ["AI Trading & Markets","Polifly","https://polifly.io","AI analyzer for Polymarket, Kalshi & prediction markets – upload screenshot for edge analysis"],
 ["Frameworks & Agents (GitHub)","gitingest.com","https://gitingest.com","Replace github.com with gitingest.com – flatten any repo into one AI-ready prompt"],
 ["Frameworks & Agents (GitHub)","gitdiagram.com","https://gitdiagram.com","Replace github.com with gitdiagram.com – interactive architecture diagram of any repo"],
@@ -176,7 +177,7 @@ const catPanel = function(){
   return panel('cats','Our Categories','<div class="body"><input class="s" id="q" placeholder="Search for a Category.." aria-label="Search categories"><ol id="catlist"></ol></div>');
 };
 
-const order = ["AI Trading & Markets","AI Media","AI Coding Tools","LLM Runtimes (GitHub)","Frameworks & Agents (GitHub)","Image & Audio (GitHub)","Open-Source Models (GitHub)","Learn AI (GitHub)"];
+const order = ["Education & Revision Tools","AI Trading & Markets","AI Media","AI Coding Tools","LLM Runtimes (GitHub)","Frameworks & Agents (GitHub)","Image & Audio (GitHub)","Open-Source Models (GitHub)","Learn AI (GitHub)"];
 const sets = order.filter(function(c){ return groups[c]; }).map(function(c){ return [c, groups[c]]; });
 
 const html = sets.map(function(s){ return renderCategory(s[0], s[1]); });

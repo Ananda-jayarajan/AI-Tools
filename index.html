@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The AI Index – Best AI Sites & GitHub Repos</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#fff;--panel:#fff;--hd:#13294b;--hd-ink:#fff;--bd:#1f2937;--link:#1d5fa8;--ink:#1f2937;--mute:#6b7280;--row:#f3f6fa}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Arial,Helvetica,sans-serif}
+.wrap{max-width:1260px;margin:0 auto;padding:0 14px}
+header{text-align:center;padding:22px 0 8px}
+.logo{font:900 34px/1 Impact,"Arial Black",sans-serif;letter-spacing:1px;text-transform:uppercase;color:var(--ink)}
+.logo b{color:var(--hd)}
+.tag{color:var(--mute);font-size:13px;margin:6px 0 0}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:16px 0 30px;align-items:start}
+@media (max-width:1050px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:780px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:520px){.grid{grid-template-columns:1fr}}
+.col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.panel{border:2px solid var(--bd);border-radius:8px;background:var(--panel);overflow:hidden}
+.panel.flash{outline:3px solid #f5b400}
+.panel h2{margin:0;background:var(--hd);color:var(--hd-ink);text-align:center;font-size:18px;font-weight:700;padding:11px 8px 9px;position:relative}
+.panel h2:after{content:"";display:block;width:60px;height:2px;background:rgba(255,255,255,.35);margin:7px auto 0}
+.body{max-height:330px;overflow-y:auto;padding:6px 4px 6px 8px}
+ol{list-style:none;margin:0;padding:0;counter-reset:n}
+li{counter-increment:n;display:flex;align-items:center;gap:8px;padding:4px 4px;border-radius:4px}
+li:hover{background:var(--row)}
+li:before{content:counter(n) ".";width:22px;text-align:right;font-size:12px;color:var(--mute);flex:none}
+.ico{width:18px;height:18px;border-radius:50%;flex:none;color:#fff;font:700 10px/18px Arial,sans-serif;text-align:center}
+li a{color:var(--link);text-decoration:none;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+li a:hover{text-decoration:underline}
+.s{width:calc(100% - 4px);margin:2px 0 4px;padding:10px;border:1px solid #cbd5e1;border-radius:3px;font-size:14px;background:#fff;color:#111}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="logo">The <b>AI</b> Index</div><p class="tag">The best AI websites and GitHub repos, organized and ranked.</p></header>
+<div class="grid" id="grid"></div>
+</div>
+<script>
+// [panel, name, url, description, score]
+const D=[
+["AI Chatbots","ChatGPT","https://chatgpt.com","OpenAI’s general-purpose assistant",9.4],
+["AI Chatbots","Claude","https://claude.ai","Anthropic’s assistant for writing, analysis and code",9.5],
+["AI Chatbots","Gemini","https://gemini.google.com","Google’s multimodal assistant",9.0],
+["AI Chatbots","Perplexity","https://www.perplexity.ai","Answer engine with citations",9.1],
+["AI Chatbots","Le Chat","https://chat.mistral.ai","Mistral’s assistant",8.4],
+["AI Image Generators","Midjourney","https://www.midjourney.com","Artistic image generation",9.4],
+["AI Image Generators","Ideogram","https://ideogram.ai","Strong text rendering in images",8.8],
+["AI Image Generators","Leonardo AI","https://leonardo.ai","Image generation with fine-tuned models",8.5],
+["AI Image Generators","Adobe Firefly","https://firefly.adobe.com","Commercially safe images in Adobe apps",8.3],
+["AI Video Generators","Runway","https://runwayml.com","Text and image to video, plus editing",9.0],
+["AI Video Generators","Kling","https://klingai.com","Realistic motion and long clips",8.6],
+["AI Video Generators","Luma Dream Machine","https://lumalabs.ai/dream-machine","Cinematic text-to-video",8.5],
+["AI Video Generators","Pika","https://pika.art","Quick video generation and effects",8.2],
+["AI Audio & Music","ElevenLabs","https://elevenlabs.io","Text-to-speech and voice cloning",9.3],
+["AI Audio & Music","Suno","https://suno.com","Full songs from a text prompt",9.0],
+["AI Audio & Music","Udio","https://www.udio.com","High-fidelity AI music",8.4],
+["AI Coding Tools","Cursor","https://cursor.com","AI-first code editor with agent mode",9.2],
+["AI Coding Tools","GitHub Copilot","https://github.com/features/copilot","Autocomplete and chat in your IDE",8.9],
+["AI Coding Tools","Replit","https://replit.com","Build and deploy apps from a prompt",8.6],
+["AI Coding Tools","v0","https://v0.dev","Generate UI components and apps",8.5],
+["Platforms & APIs","Hugging Face","https://huggingface.co","Hub for models, datasets and Spaces",9.6],
+["Platforms & APIs","OpenRouter","https://openrouter.ai","One API for hundreds of models",8.8],
+["Platforms & APIs","Replicate","https://replicate.com","Run open models through an API",8.5],
+["Platforms & APIs","Civitai","https://civitai.com","Community hub for image models",8.2],
+["LLM Runtimes (GitHub)","ollama/ollama","https://github.com/ollama/ollama","Run open LLMs locally",9.5],
+["LLM Runtimes (GitHub)","ggml-org/llama.cpp","https://github.com/ggml-org/llama.cpp","Efficient LLM inference in C/C++",9.5],
+["LLM Runtimes (GitHub)","vllm-project/vllm","https://github.com/vllm-project/vllm","High-throughput LLM serving",9.2],
+["LLM Runtimes (GitHub)","open-webui/open-webui","https://github.com/open-webui/open-webui","Self-hosted chat UI",9.0],
+["Frameworks & Agents (GitHub)","huggingface/transformers","https://github.com/huggingface/transformers","Standard library for pretrained models",9.7],
+["Frameworks & Agents (GitHub)","n8n-io/n8n","https://github.com/n8n-io/n8n","Workflow automation with AI nodes",9.0],
+["Frameworks & Agents (GitHub)","run-llama/llama_index","https://github.com/run-llama/llama_index","Data framework for RAG apps",8.7],
+["Frameworks & Agents (GitHub)","langgenius/dify","https://github.com/langgenius/dify","Visual LLM workflow platform",8.7],
+["Frameworks & Agents (GitHub)","langchain-ai/langchain","https://github.com/langchain-ai/langchain","Framework for LLM apps and agents",8.6],
+["Frameworks & Agents (GitHub)","microsoft/autogen","https://github.com/microsoft/autogen","Multi-agent framework",8.3],
+["Image & Audio (GitHub)","comfyanonymous/ComfyUI","https://github.com/comfyanonymous/ComfyUI","Node-based Stable Diffusion workflows",9.4],
+["Image & Audio (GitHub)","openai/whisper","https://github.com/openai/whisper","Robust speech recognition",9.3],
+["Image & Audio (GitHub)","AUTOMATIC1111/stable-diffusion-webui","https://github.com/AUTOMATIC1111/stable-diffusion-webui","Classic Stable Diffusion web UI",9.0],
+["AI Chatbots","Grok","https://grok.com","xAI’s assistant with live X data",8.5],
+["AI Chatbots","DeepSeek","https://chat.deepseek.com","Strong open-weight reasoning models",8.8],
+["AI Chatbots","Microsoft Copilot","https://copilot.microsoft.com","Assistant built into Windows and Edge",8.4],
+["AI Chatbots","Poe","https://poe.com","Many chatbots in one place",8.3],
+["AI Chatbots","Character.AI","https://character.ai","Chat with custom characters",8.0],
+["AI Chatbots","Pi","https://pi.ai","Friendly conversational assistant",7.8],
+["AI Image Generators","Stability AI","https://stability.ai","Makers of Stable Diffusion",8.6],
+["AI Image Generators","Krea","https://www.krea.ai","Real-time image generation and upscaling",8.4],
+["AI Image Generators","Recraft","https://www.recraft.ai","Vector art and brand-ready design",8.3],
+["AI Image Generators","Playground","https://playground.com","Design-focused image generation",8.0],
+["AI Video Generators","Sora","https://sora.com","OpenAI’s video generation app",8.8],
+["AI Video Generators","Google Veo","https://deepmind.google/models/veo/","Google DeepMind’s video model",8.9],
+["AI Video Generators","HeyGen","https://www.heygen.com","AI avatars and video translation",8.6],
+["AI Video Generators","Synthesia","https://www.synthesia.io","Presenter videos from text",8.4],
+["AI Audio & Music","Descript","https://www.descript.com","Edit audio and video like a doc",8.7],
+["AI Audio & Music","Otter","https://otter.ai","Meeting transcription and notes",8.4],
+["AI Audio & Music","Murf","https://murf.ai","Studio-quality AI voiceovers",8.1],
+["AI Audio & Music","Speechify","https://speechify.com","Text-to-speech reader",8.0],
+["AI Coding Tools","Windsurf","https://windsurf.com","Agentic AI code editor",8.7],
+["AI Coding Tools","Bolt","https://bolt.new","Prompt to full-stack app in browser",8.6],
+["AI Coding Tools","Lovable","https://lovable.dev","Build web apps by chatting",8.6],
+["AI Coding Tools","Tabnine","https://www.tabnine.com","Privacy-focused code completion",8.0],
+["Platforms & APIs","Groq","https://groq.com","Very fast LLM inference",8.7],
+["Platforms & APIs","Together AI","https://www.together.ai","Cloud for open-source models",8.4],
+["Platforms & APIs","Fireworks AI","https://fireworks.ai","Fast inference for open models",8.3],
+["Platforms & APIs","Kaggle","https://www.kaggle.com","Datasets, notebooks and competitions",8.8],
+["Platforms & APIs","Google Colab","https://colab.research.google.com","Free hosted notebooks with GPUs",9.0],
+["Writing & Productivity","NotebookLM","https://notebooklm.google.com","Chat with your documents, make audio overviews",9.0],
+["Writing & Productivity","Gamma","https://gamma.app","Slides and docs from a prompt",8.7],
+["Writing & Productivity","Grammarly","https://www.grammarly.com","Writing assistant everywhere you type",8.5],
+["Writing & Productivity","Notion AI","https://www.notion.com/product/ai","AI built into your workspace",8.4],
+["Writing & Productivity","Jasper","https://www.jasper.ai","Marketing copy and brand voice",7.9],
+["Writing & Productivity","QuillBot","https://quillbot.com","Paraphrasing and summarizing",7.9],
+["Research & Learning","Elicit","https://elicit.com","Find and summarize research papers",8.7],
+["Research & Learning","Consensus","https://consensus.app","Evidence-based answers from studies",8.5],
+["Research & Learning","Semantic Scholar","https://www.semanticscholar.org","AI-powered paper search",8.6],
+["Research & Learning","Scite","https://scite.ai","See how papers are cited",8.0],
+["LLM Runtimes (GitHub)","ml-explore/mlx","https://github.com/ml-explore/mlx","Array framework for Apple silicon",8.8],
+["LLM Runtimes (GitHub)","oobabooga/text-generation-webui","https://github.com/oobabooga/text-generation-webui","Popular local LLM web UI",8.8],
+["LLM Runtimes (GitHub)","janhq/jan","https://github.com/janhq/jan","Offline ChatGPT alternative",8.6],
+["LLM Runtimes (GitHub)","mlc-ai/mlc-llm","https://github.com/mlc-ai/mlc-llm","Deploy LLMs on any device",8.5],
+["Frameworks & Agents (GitHub)","Significant-Gravitas/AutoGPT","https://github.com/Significant-Gravitas/AutoGPT","Autonomous agent platform",8.6],
+["Frameworks & Agents (GitHub)","crewAIInc/crewAI","https://github.com/crewAIInc/crewAI","Role-playing multi-agent teams",8.5],
+["Frameworks & Agents (GitHub)","FlowiseAI/Flowise","https://github.com/FlowiseAI/Flowise","Drag-and-drop LLM flows",8.4],
+["Frameworks & Agents (GitHub)","deepset-ai/haystack","https://github.com/deepset-ai/haystack","Pipelines for search and RAG",8.4],
+["Frameworks & Agents (GitHub)","pydantic/pydantic-ai","https://github.com/pydantic/pydantic-ai","Typed agent framework for Python",8.3],
+["Image & Audio (GitHub)","lllyasviel/Fooocus","https://github.com/lllyasviel/Fooocus","Simple Stable Diffusion XL interface",8.7],
+["Image & Audio (GitHub)","SYSTRAN/faster-whisper","https://github.com/SYSTRAN/faster-whisper","Faster Whisper transcription",8.8],
+["Image & Audio (GitHub)","coqui-ai/TTS","https://github.com/coqui-ai/TTS","Deep-learning text-to-speech toolkit",8.5],
+["Image & Audio (GitHub)","black-forest-labs/flux","https://github.com/black-forest-labs/flux","Official FLUX image models",8.8],
+["Open-Source Models (GitHub)","deepseek-ai/DeepSeek-V3","https://github.com/deepseek-ai/DeepSeek-V3","Large open mixture-of-experts model",9.0],
+["Open-Source Models (GitHub)","QwenLM/Qwen3","https://github.com/QwenLM/Qwen3","Alibaba’s open model family",8.9],
+["Open-Source Models (GitHub)","openai/gpt-oss","https://github.com/openai/gpt-oss","OpenAI’s open-weight models",8.8],
+["Open-Source Models (GitHub)","google-deepmind/gemma","https://github.com/google-deepmind/gemma","Google’s open Gemma models",8.6],
+["Open-Source Models (GitHub)","mistralai/mistral-inference","https://github.com/mistralai/mistral-inference","Run Mistral models",8.3],
+["Learn AI (GitHub)","karpathy/nanoGPT","https://github.com/karpathy/nanoGPT","Smallest, fastest GPT training repo",9.2],
+["Learn AI (GitHub)","rasbt/LLMs-from-scratch","https://github.com/rasbt/LLMs-from-scratch","Build a ChatGPT-like LLM step by step",9.2],
+["Learn AI (GitHub)","microsoft/generative-ai-for-beginners","https://github.com/microsoft/generative-ai-for-beginners","21-lesson course on generative AI",9.0],
+["Learn AI (GitHub)","dair-ai/Prompt-Engineering-Guide","https://github.com/dair-ai/Prompt-Engineering-Guide","Guides and papers on prompting",8.8],
+["Learn AI (GitHub)","karpathy/llm.c","https://github.com/karpathy/llm.c","LLM training in plain C",8.7]
+];
+const panels=[...new Set(D.map(d=>d[0]))];
+const pick=(f,n)=>D.filter(f).sort((a,b)=>b[4]-a[4]).slice(0,n);
+const sets=[
+ ["Most Popular AI Sites",pick(d=>!d[0].includes("GitHub"),12)],
+ ["Top GitHub Repos",pick(d=>d[0].includes("GitHub"),12)],
+ ...panels.map(p=>[p,D.filter(d=>d[0]===p).sort((a,b)=>b[4]-a[4])])
+];
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const color=n=>{let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))%360;return`hsl(${h} 55% 45%)`};
+const li=d=>{const n=d[1].split("/").pop();return`<li><span class="ico" style="background:${color(d[1])}">${esc(n[0].toUpperCase())}</span><a href="${d[2]}" target="_blank" rel="noopener noreferrer" title="${esc(d[3])}">${esc(d[1])}</a></li>`};
+const panel=(id,t,inner)=>`<section class="panel" id="${id}"><h2>${esc(t)}</h2>${inner}</section>`;
+const catPanel=()=>panel("cats","Our Categories",`<div class="body"><input class="s" id="q" placeholder="Search for a Category.." aria-label="Search categories"><ol id="catlist"></ol></div>`);
+const html=sets.map((s,i)=>panel("p"+i,s[0],`<div class="body"><ol>${s[1].map(li).join("")}</ol></div>`));
+html.unshift(catPanel());
+// distribute into 4 columns, round-robin
+function layout(){
+  const w=innerWidth,n=w<=520?1:w<=780?2:w<=1050?3:4;
+  const cols=Array.from({length:n},()=>[]);
+  html.forEach((h,i)=>cols[i%n].push(h));
+  document.getElementById("grid").innerHTML=cols.map(c=>`<div class="col">${c.join("")}</div>`).join("");
+  drawCats();
+  document.getElementById("q").oninput=drawCats;
+}
+function drawCats(){
+  const q=document.getElementById("q").value.toLowerCase();
+  document.getElementById("catlist").innerHTML=sets.map((s,i)=>[s[0],i]).filter(x=>x[0].toLowerCase().includes(q))
+   .map(x=>`<li><a href="#p${x[1]}" data-t="p${x[1]}">${esc(x[0])}</a></li>`).join("");
+}
+document.addEventListener("click",e=>{const a=e.target.closest("a[data-t]");if(!a)return;e.preventDefault();
+  const el=document.getElementById(a.dataset.t);el.scrollIntoView({behavior:"smooth",block:"center"});el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),1200)});
+let last=0;addEventListener("resize",()=>{const n=innerWidth<=520?1:innerWidth<=780?2:innerWidth<=1050?3:4;if(n!==last){last=n;const v=document.getElementById("q").value;layout();document.getElementById("q").value=v;drawCats()}});
+last=innerWidth<=520?1:innerWidth<=780?2:innerWidth<=1050?3:4;layout();
+</script>
+</body>
+</html>

@@ -47,6 +47,7 @@ li a:hover{text-decoration:underline}
 const D=[
 ["Education & Revision Tools","1st Class Maths (Edexcel)","https://www.1stclassmaths.com/edexcelrevision","Free GCSE Edexcel maths revision – topics, exam questions, solutions, videos & past paper frequency"],
 ["AI Trading & Markets","Polifly","https://polifly.io","AI analyzer for Polymarket, Kalshi & prediction markets – upload screenshot for edge analysis"],
+["Frameworks & Agents (GitHub)","slavingia/skills","https://github.com/slavingia/skills","Claude Code skills based on The Minimalist Entrepreneur by Sahil Lavingia – for validating ideas, building MVP, getting first 100 customers, pricing, marketing & more"],
 ["Frameworks & Agents (GitHub)","deepseek-ai/deepseek-harness","https://github.com/deepseek-ai/deepseek-harness","Open-source agent harness by DeepSeek – everything is a plugin, powered by Cordis (~290k stars)"],
 ["Frameworks & Agents (GitHub)","gitingest.com","https://gitingest.com","Replace github.com with gitingest.com – flatten any repo into one AI-ready prompt"],
 ["Frameworks & Agents (GitHub)","gitdiagram.com","https://gitdiagram.com","Replace github.com with gitdiagram.com – interactive architecture diagram of any repo"],
@@ -129,7 +130,7 @@ function getVisits(url){ return visits[url] || 0; }
 function bumpVisits(url){ visits[url] = (visits[url]||0)+1; saveVisits(visits); return visits[url]; }
 
 function esc(s){
-  return String(s).replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>').replace(/"/g,'"');
+  return String(s).replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>').replace(/\"/g,'"');
 }
 function color(n){ let h=0; for(const c of n) h=(h*31+c.charCodeAt(0))%360; return 'hsl('+h+' 55% 45%)'; }
 
